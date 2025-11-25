@@ -4,3 +4,23 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Base de données - NE PAS VERSIONNER
+*.db
+data/
+sessions.db
+
+# Fichiers sensibles
+.env
+.env.local
+.env.production
+
+# Uploads et cache
+uploads/
+.cache/
+.local/
+.upm/
+
+# Logs
+*.log
+npm-debug.log*
