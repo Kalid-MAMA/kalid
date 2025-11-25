@@ -12,8 +12,12 @@ const app = express();
 const server = http.createServer(app);
 
 // Configuration CORS
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? [process.env.FRONTEND_URL || 'https://ton-app.vercel.app']
+  : ['http://localhost:5173', 'http://localhost:5000'];
+
 app.use(cors({
-  origin: true, // Autoriser toutes les origines en développement
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
@@ -27,8 +31,8 @@ app.use(express.urlencoded({ extended: false }));
 const SQLiteStoreSession = SQLiteStore(session);
 const sessionParser = session({
   store: new SQLiteStoreSession({
-    db: 'data/sessions.db',
-    table: 'sessions'
+  db: process.env.SESSIONS_DB_PATH || 'data/sessions.db',
+  table: 'sessions'
   }),
   secret: process.env.SESSION_SECRET || 'your-secret-key',
   resave: false,
@@ -118,13 +122,12 @@ app.use((req, res, next) => {
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = 5000;
-  server.listen({
-    port,
-    host: "localhost",
-  }, () => {
-    log(`serving on port ${port}`);
-  });
+const PORT = process.env.PORT || 5000;
+const HOST = process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost';
+
+server.listen(PORT, HOST, () => {
+  log(`serving on port ${PORT}`);
+});
 })();
 
 // Fonction pour envoyer des notifications aux administrateurs

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: kalid-backend
+    env: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SESSIONS_DB_PATH
+        value: /var/data/sessions.db
+      - key: DATABASE_PATH
+        value: /var/data/kalid.db
+    disk:
+      name: kalid-data
+      mountPath: /var/data
+      sizeGB: 1
